@@ -1,6 +1,9 @@
 import { Cpu, CheckCircle } from "lucide-react";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
 
+const scrollTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
 // ─── Floating UI mockup ───────────────────────────
 
 function HeroMockup() {
@@ -188,6 +191,7 @@ export default function HeroSection() {
         >
           <button
             type="button"
+            onClick={() => scrollTo("post")}
             className="bg-[#051A24] text-white rounded-full px-7 py-3 text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:
@@ -199,6 +203,7 @@ export default function HeroSection() {
 
           <button
             type="button"
+            onClick={() => scrollTo("jobs")}
             className="bg-white text-[#051A24] rounded-full px-7 py-3 text-sm font-medium cursor-pointer hover:opacity-75 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:

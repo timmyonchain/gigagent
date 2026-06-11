@@ -4,7 +4,7 @@ import { GIGAGENT_ADDRESS, GIGAGENT_ABI } from "../lib/contractABI";
 
 export function usePostJob() {
   const { writeContract, data: hash, isPending, error, reset } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } =
+  const { isLoading: isConfirming, isSuccess, data: receipt } =
     useWaitForTransactionReceipt({ hash });
 
   function postJob(description: string, deadlineUnix: bigint, budgetQIE: string) {
@@ -17,5 +17,5 @@ export function usePostJob() {
     });
   }
 
-  return { postJob, isPending, isConfirming, isSuccess, error, hash, reset };
+  return { postJob, isPending, isConfirming, isSuccess, error, hash, reset, receipt };
 }

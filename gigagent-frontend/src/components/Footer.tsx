@@ -1,4 +1,11 @@
-const platformLinks = ["Post a Job", "Find Work", "How it Works"];
+const scrollTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+const platformLinks = [
+  { label: "Post a Job",    action: () => scrollTo("post")          },
+  { label: "Find Work",     action: () => scrollTo("jobs")          },
+  { label: "How it Works",  action: () => scrollTo("how-it-works")  },
+];
 
 const externalLinks = [
   { label: "GitHub →",      href: "https://github.com/timmyonchain/gigagent" },
@@ -42,8 +49,13 @@ export default function Footer() {
           {/* Platform */}
           <div>
             <p className={colHeaderClass}>Platform</p>
-            {platformLinks.map((label) => (
-              <button key={label} type="button" className={linkClass}>
+            {platformLinks.map(({ label, action }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={action}
+                className={linkClass}
+              >
                 {label}
               </button>
             ))}

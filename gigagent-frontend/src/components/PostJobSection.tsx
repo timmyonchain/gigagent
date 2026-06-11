@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAccount } from "wagmi";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
 import { usePostJob } from "../hooks/usePostJob";
@@ -57,8 +57,14 @@ export default function PostJobSection() {
   const [deadline, setDeadline]   = useState("");
   const [formError, setFormError] = useState("");
 
-  const { postJob, isPending, isConfirming, isSuccess, error: contractError, reset } =
+  const { postJob, isPending, isConfirming, isSuccess, error: contractError, reset, receipt } =
     usePostJob();
+
+  // Parse job ID from JobPosted event log (topics[1] = first indexed param)
+  const postedJobId =
+    receipt?.logs?.[0]?.topics?.[1]
+      ? BigInt(receipt.logs[0].topics[1]).toString()
+      : null;
 
   function handlePostJob() {
     setFormError("");
@@ -113,6 +119,16 @@ export default function PostJobSection() {
   const [aiResult, setAiResult]         = useState<AiResult | null>(null);
   const [aiError, setAiError]           = useState("");
 
+  // Listen for prefill events dispatched by JobBoard "Apply →" clicks
+  useEffect(() => {
+    function onPrefill(e: Event) {
+      const id = (e as CustomEvent<{ jobId: string }>).detail?.jobId;
+      if (id) setJobId(id);
+    }
+    window.addEventListener("gigagent:prefill-job", onPrefill);
+    return () => window.removeEventListener("gigagent:prefill-job", onPrefill);
+  }, []);
+
   async function handleSubmitForReview() {
     setAiError("");
     setAiResult(null);
@@ -129,6 +145,7 @@ export default function PostJobSection() {
           jobId: Number(jobId),
           jobDescription: originalDesc.trim(),
           submissionURI: workUrl.trim(),
+          freelancerAddress: "0x0000000000000000000000000000000000000000",
         }),
       });
       const data = await res.json();
@@ -204,11 +221,13 @@ export default function PostJobSection() {
                   </svg>
                 </div>
                 <p className="text-[#F6FCFF] font-semibold text-sm text-center">
-                  Job posted on-chain!
+                  {postedJobId ? `Job #${postedJobId} posted on-chain!` : "Job posted on-chain!"}
                 </p>
-                <p className="text-[#F6FCFF]/50 text-xs font-mono text-center break-all">
-                  {/* hash is undefined while confirming — show after success */}
-                </p>
+                {postedJobId && (
+                  <p className="text-[#00C896]/70 font-mono text-xs text-center leading-relaxed">
+                    Your job is now live — scroll up to see it in the job board
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={handleReset}

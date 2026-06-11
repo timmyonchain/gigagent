@@ -12,11 +12,11 @@ import BottomNav from "./components/BottomNav";
 function App() {
   return (
     <div className="min-h-screen bg-white pb-24">
-      <HeroSection />
+      <div id="home"><HeroSection /></div>
       <MarqueeStrip />
       <TrustSection />
-      <JobBoard />
-      <PostJobSection />
+      <div id="jobs"><JobBoard /></div>
+      <div id="post"><PostJobSection /></div>
       <AIVerifierSection />
       <PartnerSection />
       <Footer />

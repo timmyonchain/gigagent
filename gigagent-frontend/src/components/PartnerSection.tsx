@@ -1,6 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
 
+const scrollTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
 // ─── Mouse trail dot ─────────────────────────────
 
 interface Dot { id: number; x: number; y: number }
@@ -103,6 +106,7 @@ export default function PartnerSection() {
         >
           <button
             type="button"
+            onClick={() => scrollTo("post")}
             className="bg-[#051A24] text-white rounded-full px-8 py-3.5 text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:
@@ -114,6 +118,7 @@ export default function PartnerSection() {
 
           <button
             type="button"
+            onClick={() => scrollTo("jobs")}
             className="bg-white text-[#051A24] rounded-full px-8 py-3.5 text-sm font-medium cursor-pointer hover:opacity-75 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:

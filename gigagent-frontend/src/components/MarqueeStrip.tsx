@@ -28,7 +28,7 @@ function StepItem({ number, label }: { number: string; label: string }) {
 
 export default function MarqueeStrip() {
   return (
-    <div className="bg-[#051A24] py-5 mt-0 overflow-hidden" aria-hidden="true">
+    <div id="how-it-works" className="bg-[#051A24] py-5 mt-0 overflow-hidden" aria-hidden="true">
       <div className="flex w-fit animate-marquee">
         {/* First copy */}
         {steps.map((step) => (
