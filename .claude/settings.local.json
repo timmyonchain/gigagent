@@ -27,7 +27,10 @@
       "Bash(git commit *)",
       "Bash(git branch *)",
       "Bash(git remote *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(Remove-Item -Recurse -Force \"C:\\\\Users\\\\loyal\\\\gigagent\\\\gigagent-frontend\\\\node_modules\" -ErrorAction SilentlyContinue)",
+      "Bash(Remove-Item -Force \"C:\\\\Users\\\\loyal\\\\gigagent\\\\gigagent-frontend\\\\package-lock.json\" -ErrorAction SilentlyContinue)",
+      "Bash(Write-Output \"Deleted\")"
     ]
   }
 }
