@@ -1,7 +1,7 @@
+import { useNavigate } from "react-router-dom";
 import { useReadContracts } from "wagmi";
 import { formatEther } from "viem";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
-import { useApplyForJob } from "../hooks/useApplyForJob";
 
 // ─── Contract config ──────────────────────────────
 
@@ -63,39 +63,23 @@ const STATUS_CONFIG: { label: string; cls: string }[] = [
 
 const CARD_SHADOW = "0 0 0 0.5px rgba(0,0,0,0.05), 0 4px 30px rgba(0,0,0,0.08)";
 
-const scrollTo = (id: string) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-function prefillJob(jobId: bigint) {
-  window.dispatchEvent(
-    new CustomEvent("gigagent:prefill-job", { detail: { jobId: String(jobId) } })
-  );
-}
-
 // ─── Real job card ────────────────────────────────
 
-function RealJobCard({ job }: { job: JobResult }) {
-  const { applyForJob, isPending, isConfirming, isSuccess, error } = useApplyForJob();
-
+function RealJobCard({ job, onClick }: { job: JobResult; onClick: () => void }) {
   const colonIdx = job.description.indexOf(": ");
   const title    = (colonIdx > 0 ? job.description.slice(0, colonIdx) : job.description).slice(0, 60);
   const body     = (colonIdx > 0 ? job.description.slice(colonIdx + 2) : job.description).slice(0, 100);
 
-  const statusCfg = STATUS_CONFIG[job.status] ?? STATUS_CONFIG[0];
-  const budget    = `${parseFloat(formatEther(job.payment)).toFixed(2)} QIE`;
+  const statusCfg  = STATUS_CONFIG[job.status] ?? STATUS_CONFIG[0];
+  const budget     = `${parseFloat(formatEther(job.payment)).toFixed(2)} QIE`;
   const deadlineMs = Number(job.deadline) * 1000;
-  const deadline  = deadlineMs > 0
+  const deadline   = deadlineMs > 0
     ? new Date(deadlineMs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : "No deadline";
 
-  function handleApply() {
-    prefillJob(job.id);
-    setTimeout(() => scrollTo("post"), 60);
-    applyForJob(job.id);
-  }
-
   return (
     <div
+      onClick={onClick}
       style={{ boxShadow: CARD_SHADOW }}
       className="bg-white rounded-[32px] px-8 py-8 flex flex-col h-full hover:-translate-y-0.5 transition-transform duration-300 cursor-pointer"
     >
@@ -128,35 +112,12 @@ function RealJobCard({ job }: { job: JobResult }) {
       <div className="w-full h-px bg-[#051A24]/[0.08] mt-4 mb-4" aria-hidden="true" />
 
       {/* Bottom row */}
-      {isSuccess ? (
-        <div className="flex items-center justify-between">
-          <span className="bg-[#00C896]/10 text-[#00C896] font-mono text-sm rounded-full px-4 py-1.5 font-medium">
-            {budget}
-          </span>
-          <span className="text-xs font-mono text-[#00C896]">Applied!</span>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <span className="bg-[#00C896]/10 text-[#00C896] font-mono text-sm rounded-full px-4 py-1.5 font-medium">
-              {budget}
-            </span>
-            <button
-              type="button"
-              onClick={handleApply}
-              disabled={isPending || isConfirming}
-              className="text-sm font-medium text-[#051A24] hover:opacity-60 transition-opacity duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2 rounded"
-            >
-              {isPending ? "Sign…" : isConfirming ? "Confirming…" : "Apply →"}
-            </button>
-          </div>
-          {error && (
-            <p className="text-xs text-red-500 text-right">
-              {(error as { shortMessage?: string }).shortMessage ?? "Failed"}
-            </p>
-          )}
-        </div>
-      )}
+      <div className="flex items-center justify-between">
+        <span className="bg-[#00C896]/10 text-[#00C896] font-mono text-sm rounded-full px-4 py-1.5 font-medium">
+          {budget}
+        </span>
+        <span className="text-sm font-medium text-[#051A24]">View Job →</span>
+      </div>
     </div>
   );
 }
@@ -190,15 +151,18 @@ const MOCK_JOBS = [
 function MockJobCard({
   job,
   delay,
+  onClick,
 }: {
   job: (typeof MOCK_JOBS)[number];
   delay: string;
+  onClick: () => void;
 }) {
   const { ref } = useInViewAnimation(delay);
 
   return (
     <div
       ref={ref}
+      onClick={onClick}
       style={{ opacity: 0, boxShadow: CARD_SHADOW }}
       className="bg-white rounded-[32px] px-8 py-8 flex flex-col h-full hover:-translate-y-0.5 transition-transform duration-300 cursor-pointer"
     >
@@ -230,13 +194,7 @@ function MockJobCard({
         <span className="bg-[#00C896]/10 text-[#00C896] font-mono text-sm rounded-full px-4 py-1.5 font-medium">
           {job.budget}
         </span>
-        <button
-          type="button"
-          onClick={() => scrollTo("post")}
-          className="text-sm font-medium text-[#051A24] hover:opacity-60 transition-opacity duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2 rounded"
-        >
-          Apply →
-        </button>
+        <span className="text-sm font-medium text-[#051A24]">Post a Job →</span>
       </div>
     </div>
   );
@@ -244,14 +202,14 @@ function MockJobCard({
 
 // ─── Main component ───────────────────────────────
 
-export default function JobBoard() {
+export default function JobBoard({ maxJobs = 5 }: { maxJobs?: number }) {
+  const navigate = useNavigate();
   const { ref: headerLeftRef }  = useInViewAnimation("0.1s");
   const { ref: headerRightRef } = useInViewAnimation("0.2s");
   const { ref: noteRef }        = useInViewAnimation("0.4s");
 
   const { data, isLoading, refetch } = useReadContracts({ contracts: CONTRACTS });
 
-  // Filter to jobs that exist on-chain (non-zero client address)
   const realJobs: JobResult[] = [];
   for (const item of data ?? []) {
     if (item.status !== "success" || !item.result) continue;
@@ -260,7 +218,8 @@ export default function JobBoard() {
     realJobs.push(job);
   }
 
-  const showMock = !isLoading && realJobs.length === 0;
+  const displayJobs = realJobs.slice(0, maxJobs);
+  const showMock    = !isLoading && realJobs.length === 0;
 
   return (
     <section className="max-w-[1100px] mx-auto px-6 py-16">
@@ -291,10 +250,10 @@ export default function JobBoard() {
           <div className="flex gap-2 mt-2 justify-end">
             <button
               type="button"
-              onClick={() => scrollTo("jobs")}
+              onClick={() => navigate("/jobs")}
               className="border border-[#051A24]/20 rounded-full px-4 py-1.5 text-xs font-medium text-[#051A24] cursor-pointer hover:bg-[#051A24]/5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             >
-              View All
+              View All Jobs →
             </button>
             <button
               type="button"
@@ -318,10 +277,14 @@ export default function JobBoard() {
       )}
 
       {/* Real on-chain jobs */}
-      {!isLoading && realJobs.length > 0 && (
+      {!isLoading && displayJobs.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-2">
-          {realJobs.map((job) => (
-            <RealJobCard key={String(job.id)} job={job} />
+          {displayJobs.map((job) => (
+            <RealJobCard
+              key={String(job.id)}
+              job={job}
+              onClick={() => navigate(`/jobs/${String(job.id)}`)}
+            />
           ))}
         </div>
       )}
@@ -333,11 +296,12 @@ export default function JobBoard() {
             No on-chain jobs found — showing demo cards
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-2">
-            {MOCK_JOBS.map((job, i) => (
+            {MOCK_JOBS.slice(0, maxJobs).map((job, i) => (
               <MockJobCard
                 key={job.title}
                 job={job}
                 delay={`${0.1 + i * 0.1}s`}
+                onClick={() => navigate("/post")}
               />
             ))}
           </div>

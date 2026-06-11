@@ -1,29 +1,22 @@
-import HeroSection from "./components/HeroSection";
-import MarqueeStrip from "./components/MarqueeStrip";
-import TrustSection from "./components/TrustSection";
-import JobBoard from "./components/JobBoard";
-import PostJobSection from "./components/PostJobSection";
-import AIVerifierSection from "./components/AIVerifierSection";
-import PartnerSection from "./components/PartnerSection";
-import Footer from "./components/Footer";
-import CopyrightBar from "./components/CopyrightBar";
+import { Routes, Route } from "react-router-dom";
+import LandingPage from "./pages/LandingPage";
+import JobsPage from "./pages/JobsPage";
+import JobDetailPage from "./pages/JobDetailPage";
+import PostJobPage from "./pages/PostJobPage";
+import SubmitWorkPage from "./pages/SubmitWorkPage";
 import BottomNav from "./components/BottomNav";
 
-function App() {
+export default function App() {
   return (
-    <div className="min-h-screen bg-white pb-24">
-      <div id="home"><HeroSection /></div>
-      <MarqueeStrip />
-      <TrustSection />
-      <div id="jobs"><JobBoard /></div>
-      <div id="post"><PostJobSection /></div>
-      <AIVerifierSection />
-      <PartnerSection />
-      <Footer />
-      <CopyrightBar />
+    <div className="min-h-screen bg-white">
       <BottomNav />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/jobs" element={<JobsPage />} />
+        <Route path="/jobs/:id" element={<JobDetailPage />} />
+        <Route path="/post" element={<PostJobPage />} />
+        <Route path="/submit" element={<SubmitWorkPage />} />
+      </Routes>
     </div>
   );
 }
-
-export default App;

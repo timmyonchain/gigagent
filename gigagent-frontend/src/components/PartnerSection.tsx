@@ -1,8 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
-
-const scrollTo = (id: string) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 // ─── Mouse trail dot ─────────────────────────────
 
@@ -34,6 +32,7 @@ function TrailDot({ x, y }: { x: number; y: number }) {
 // ─── Main component ───────────────────────────────
 
 export default function PartnerSection() {
+  const navigate = useNavigate();
   const { ref: eyebrowRef } = useInViewAnimation("0.1s");
   const { ref: headingRef } = useInViewAnimation("0.2s");
   const { ref: buttonsRef } = useInViewAnimation("0.3s");
@@ -106,7 +105,7 @@ export default function PartnerSection() {
         >
           <button
             type="button"
-            onClick={() => scrollTo("post")}
+            onClick={() => navigate("/post")}
             className="bg-[#051A24] text-white rounded-full px-8 py-3.5 text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:
@@ -118,7 +117,7 @@ export default function PartnerSection() {
 
           <button
             type="button"
-            onClick={() => scrollTo("jobs")}
+            onClick={() => navigate("/jobs")}
             className="bg-white text-[#051A24] rounded-full px-8 py-3.5 text-sm font-medium cursor-pointer hover:opacity-75 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
             style={{
               boxShadow:
