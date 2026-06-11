@@ -1,6 +1,6 @@
 {
-  "buildCommand": "cd gigagent-frontend && npm install && npm run build",
+  "buildCommand": "cd gigagent-frontend && npm install --legacy-peer-deps && npm run build",
   "outputDirectory": "gigagent-frontend/dist",
-  "installCommand": "cd gigagent-frontend && npm install",
+  "installCommand": "cd gigagent-frontend && npm install --legacy-peer-deps",
   "framework": "vite"
 }
