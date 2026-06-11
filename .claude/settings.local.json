@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(npx hardhat *)",
+      "Bash(npm pkg *)",
+      "Bash(node -e \"const p = JSON.parse\\(require\\('fs'\\).readFileSync\\('./node_modules/hardhat/package.json','utf8'\\)\\); console.log\\('hardhat:', p.version\\);\")",
+      "Bash(node -e \"const p = JSON.parse\\(require\\('fs'\\).readFileSync\\('./node_modules/@nomicfoundation/hardhat-toolbox/package.json','utf8'\\)\\); console.log\\('toolbox:', p.version\\);\")",
+      "Bash(notepad .env *)",
+      "Bash(node --check C:/Users/loyal/gigagent/backend/server.js)",
+      "Bash(npm start *)",
+      "Bash(node server.js)",
+      "Bash(curl *)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3001)",
+      "Bash(findstr LISTENING)",
+      "Bash(taskkill /PID 23804 /F)",
+      "PowerShell(Stop-Process *)",
+      "Bash(npm uninstall *)",
+      "PowerShell($proc = Get-NetTCPConnection -LocalPort 3001 -ErrorAction SilentlyContinue; if \\($proc\\) { Stop-Process -Id $proc.OwningProcess -Force -ErrorAction SilentlyContinue; \"Killed PID $\\($proc.OwningProcess\\)\" } else { \"Port 3001 already free\" })",
+      "Bash(npm create *)",
+      "Bash(npm run *)",
+      "Bash(python3 *)",
+      "Bash(npx tsc *)",
+      "Bash(git add *)"
+    ]
+  }
+}
