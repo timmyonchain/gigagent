@@ -122,7 +122,7 @@ export default function PostJobSection() {
     }
     setAiLoading(true);
     try {
-      const res = await fetch("http://localhost:3001/verify", {
+      const res = await fetch("/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

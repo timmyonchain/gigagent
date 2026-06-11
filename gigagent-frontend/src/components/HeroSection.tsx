@@ -1,8 +1,6 @@
 import { Cpu, CheckCircle } from "lucide-react";
 import { useInViewAnimation } from "../hooks/useInViewAnimation";
 
-const CARD_SHADOW = "0 0 0 0.5px rgba(0,0,0,0.05), 0 8px 40px rgba(0,0,0,0.10)";
-
 // ─── Floating UI mockup ───────────────────────────
 
 function HeroMockup() {
