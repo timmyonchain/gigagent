@@ -56,6 +56,13 @@ export const GIGAGENT_ABI = [
   },
   // ── View functions ────────────────────────────
   {
+    name: "jobCounter",
+    type: "function",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256" }],
+  },
+  {
     name: "getJob",
     type: "function",
     stateMutability: "view",

@@ -1,33 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useReadContract } from "wagmi";
 import { formatEther } from "viem";
+import { GIGAGENT_ADDRESS, GIGAGENT_ABI } from "../lib/contractABI";
 import { useApplyForJob } from "../hooks/useApplyForJob";
 
-// ─── Contract config ──────────────────────────────
-
-const GIGAGENT_ADDRESS = "0xD06B4A44127053cb053559995ad6c95229DA4995" as const;
-const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
-
-const GETJOB_ABI = [
-  {
-    name: "getJob",
-    type: "function",
-    stateMutability: "view",
-    inputs: [{ name: "jobId", type: "uint256" }],
-    outputs: [
-      { name: "id",            type: "uint256"  },
-      { name: "client",        type: "address"  },
-      { name: "description",   type: "string"   },
-      { name: "deadline",      type: "uint256"  },
-      { name: "payment",       type: "uint256"  },
-      { name: "freelancer",    type: "address"  },
-      { name: "submissionURI", type: "string"   },
-      { name: "status",        type: "uint8"    },
-    ],
-  },
-] as const;
-
 // ─── Types ────────────────────────────────────────
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 type JobResult = {
   id: bigint;
@@ -40,8 +19,6 @@ type JobResult = {
   status: number;
 };
 
-// ─── Helpers ──────────────────────────────────────
-
 const STATUS_CONFIG: { label: string; cls: string }[] = [
   { label: "Open",        cls: "bg-[#00C896]/10 text-[#00C896]"  },
   { label: "In Progress", cls: "bg-blue-100 text-blue-700"       },
@@ -50,23 +27,19 @@ const STATUS_CONFIG: { label: string; cls: string }[] = [
   { label: "Disputed",    cls: "bg-red-100 text-red-600"         },
 ];
 
+const CARD_SHADOW = "0 0 0 0.5px rgba(0,0,0,0.05), 0 4px 30px rgba(0,0,0,0.08)";
+
 function truncateAddr(addr: string) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 
-const CARD_SHADOW = "0 0 0 0.5px rgba(0,0,0,0.05), 0 4px 30px rgba(0,0,0,0.08)";
-
-// ─── Not found state ──────────────────────────────
+// ─── Not found ────────────────────────────────────
 
 function NotFound({ navigate }: { navigate: (path: string) => void }) {
   return (
     <div className="max-w-[700px] mx-auto px-6 py-12 pb-24 text-center">
-      <p className="font-mondwest text-2xl font-semibold text-[#051A24] mb-2">
-        Job not found
-      </p>
-      <p className="text-sm text-[#273C46] mb-8">
-        This job may not exist or has been removed.
-      </p>
+      <p className="font-mondwest text-2xl font-semibold text-[#051A24] mb-2">Job not found</p>
+      <p className="text-sm text-[#273C46] mb-8">This job may not exist or has been removed.</p>
       <button
         type="button"
         onClick={() => navigate("/jobs")}
@@ -93,14 +66,19 @@ export default function JobDetailPage() {
 
   const { data, isLoading, isError } = useReadContract({
     address: GIGAGENT_ADDRESS,
-    abi: GETJOB_ABI,
+    abi: GIGAGENT_ABI,
     functionName: "getJob",
     args: [jobIdBigInt ?? 0n],
     query: { enabled: jobIdBigInt !== null && jobIdBigInt > 0n },
   });
 
-  const { applyForJob, isPending, isConfirming, isSuccess: applied, error: applyError } =
-    useApplyForJob();
+  const {
+    applyForJob,
+    isPending,
+    isConfirming,
+    isSuccess: applied,
+    error: applyError,
+  } = useApplyForJob();
 
   if (!jobIdBigInt) return <NotFound navigate={navigate} />;
 
@@ -108,7 +86,7 @@ export default function JobDetailPage() {
     return (
       <div className="max-w-[700px] mx-auto px-6 py-12 pb-24">
         <div className="animate-pulse">
-          <div className="h-4 bg-[#051A24]/10 rounded-full w-24 mb-8" />
+          <div className="h-4 bg-[#051A24]/10 rounded-full w-32 mb-8" />
           <div className="bg-white rounded-[32px] p-8" style={{ boxShadow: CARD_SHADOW }}>
             <div className="h-6 bg-[#051A24]/10 rounded-full w-20 mb-4" />
             <div className="h-4 bg-[#051A24]/10 rounded-full w-full mb-2" />
@@ -125,16 +103,18 @@ export default function JobDetailPage() {
     );
   }
 
-  const job = data as unknown as JobResult;
+  // isError = contract reverted (job doesn't exist); also guard zero-address client
+  if (isError || !data) return <NotFound navigate={navigate} />;
 
-  if (isError || !job || !job.client || job.client.toLowerCase() === ZERO_ADDRESS) {
+  const job = data as unknown as JobResult;
+  if (!job.client || job.client.toLowerCase() === ZERO_ADDRESS) {
     return <NotFound navigate={navigate} />;
   }
 
-  const statusCfg  = STATUS_CONFIG[job.status] ?? STATUS_CONFIG[0];
-  const budget     = `${parseFloat(formatEther(job.payment)).toFixed(2)} QIE`;
-  const deadlineMs = Number(job.deadline) * 1000;
-  const deadline   = deadlineMs > 0
+  const statusCfg     = STATUS_CONFIG[job.status] ?? STATUS_CONFIG[0];
+  const budget        = `${parseFloat(formatEther(job.payment)).toFixed(2)} QIE`;
+  const deadlineMs    = Number(job.deadline) * 1000;
+  const deadline      = deadlineMs > 0
     ? new Date(deadlineMs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : "No deadline";
   const hasFreelancer = job.freelancer.toLowerCase() !== ZERO_ADDRESS;
@@ -151,11 +131,9 @@ export default function JobDetailPage() {
         ← Back to Jobs
       </button>
 
-      {/* Job detail card */}
-      <div
-        className="bg-white rounded-[32px] p-8"
-        style={{ boxShadow: CARD_SHADOW }}
-      >
+      {/* Detail card */}
+      <div className="bg-white rounded-[32px] p-8" style={{ boxShadow: CARD_SHADOW }}>
+
         {/* Status + ID */}
         <div className="flex items-start justify-between gap-2 mb-4">
           <span className={`rounded-full px-3 py-1 text-xs font-mono ${statusCfg.cls}`}>
@@ -196,7 +174,7 @@ export default function JobDetailPage() {
         {/* Divider */}
         <div className="w-full h-px bg-[#051A24]/[0.08] mt-6 mb-6" aria-hidden="true" />
 
-        {/* Action area */}
+        {/* Status-based action */}
         {job.status === 0 && (
           <div className="flex flex-col gap-3">
             {applied ? (
@@ -210,10 +188,7 @@ export default function JobDetailPage() {
                 onClick={() => applyForJob(job.id)}
                 disabled={isPending || isConfirming}
                 className="w-full bg-[#051A24] text-white font-semibold text-sm rounded-full py-3.5 cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#051A24] focus-visible:ring-offset-2"
-                style={{
-                  boxShadow:
-                    "0 1px 2px 0 rgba(5,26,36,0.1), 0 4px 4px 0 rgba(5,26,36,0.09)",
-                }}
+                style={{ boxShadow: "0 1px 2px 0 rgba(5,26,36,0.1), 0 4px 4px 0 rgba(5,26,36,0.09)" }}
               >
                 {isPending ? "Waiting for wallet…" : isConfirming ? "Confirming…" : "Apply for this Job"}
               </button>
@@ -231,10 +206,7 @@ export default function JobDetailPage() {
             type="button"
             onClick={() => navigate(`/submit?jobId=${String(job.id)}`)}
             className="w-full bg-[#051A24] text-white font-semibold text-sm rounded-full py-3.5 cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-none"
-            style={{
-              boxShadow:
-                "0 1px 2px 0 rgba(5,26,36,0.1), 0 4px 4px 0 rgba(5,26,36,0.09)",
-            }}
+            style={{ boxShadow: "0 1px 2px 0 rgba(5,26,36,0.1), 0 4px 4px 0 rgba(5,26,36,0.09)" }}
           >
             Submit Work
           </button>
